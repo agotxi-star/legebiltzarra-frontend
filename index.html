@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscador · Eusko Legebiltzarra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rojo: #C8102E;
+    --verde: #007A4D;
+    --negro: #0D0D0D;
+    --gris-oscuro: #1A1A2E;
+    --gris-medio: #2D2D44;
+    --gris-claro: #F4F4F6;
+    --blanco: #FFFFFF;
+    --acento: #E8B84B;
+    --texto-suave: #8888A0;
+    --borde: #E0E0EC;
+    --en-curso: #22C55E;
+    --contestada: #3B82F6;
+    --caducada: #F97316;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gris-claro);
+    color: var(--negro);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--gris-oscuro);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--rojo);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--rojo);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 20px; height: 20px; fill: white; }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--blanco);
+    letter-spacing: 0.02em;
+  }
+
+  .logo-text span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: var(--texto-suave);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--acento);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* SEARCH BOX */
+  .search-card {
+    background: var(--blanco);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--borde);
+  }
+
+  .search-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--gris-oscuro);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .search-title::before {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 28px;
+    background: var(--rojo);
+    border-radius: 2px;
+  }
+
+  .search-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  @media (max-width: 700px) {
+    .search-row { grid-template-columns: 1fr; }
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  input[type="text"], select {
+    height: 44px;
+    border: 1.5px solid var(--borde);
+    border-radius: 8px;
+    padding: 0 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--negro);
+    background: var(--blanco);
+    transition: border-color 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--rojo);
+    box-shadow: 0 0 0 3px rgba(200,16,46,0.08);
+  }
+
+  .btn-buscar {
+    height: 44px;
+    padding: 0 24px;
+    background: var(--rojo);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-buscar:hover { background: #a50d25; transform: translateY(-1px); }
+  .btn-buscar:active { transform: translateY(0); }
+  .btn-buscar:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+  .btn-buscar svg { width: 16px; height: 16px; fill: white; }
+
+  /* OPCIONES EXTRA */
+  .opciones-extra {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--gris-medio);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--rojo);
+    cursor: pointer;
+  }
+
+  /* ESTADO CARGA */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 3rem;
+  }
+
+  .loading.visible { display: block; }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--borde);
+    border-top-color: var(--rojo);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stats-bar.visible { display: flex; }
+
+  .stats-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gris-oscuro);
+  }
+
+  .stats-count span {
+    color: var(--rojo);
+    font-size: 1.3rem;
+  }
+
+  .stats-query {
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+    background: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--borde);
+  }
+
+  /* LISTA RESULTADOS */
+  #resultados { display: flex; flex-direction: column; gap: 10px; }
+
+  .card {
+    background: var(--blanco);
+    border-radius: 12px;
+    border: 1px solid var(--borde);
+    padding: 1.2rem 1.4rem;
+    transition: all 0.2s;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .card:hover {
+    border-color: #c8c8d8;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    transform: translateY(-1px);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .card-titulo {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gris-oscuro);
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .badge-en-curso { background: #dcfce7; color: #15803d; }
+  .badge-contestada { background: #dbeafe; color: #1d4ed8; }
+  .badge-caducada { background: #ffedd5; color: #c2410c; }
+  .badge-otro { background: #f3f4f6; color: #6b7280; }
+
+  .card-meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .meta-item svg { width: 12px; height: 12px; opacity: 0.6; }
+  .meta-item strong { color: var(--gris-oscuro); font-weight: 500; }
+
+  .card-codigo {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--borde);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-ver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--rojo);
+    text-decoration: none;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.02em;
+    transition: gap 0.2s;
+  }
+
+  .btn-ver:hover { gap: 10px; }
+  .btn-ver svg { width: 14px; height: 14px; fill: currentColor; }
+
+  .btn-docs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+    background: var(--gris-claro);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-docs:hover { background: var(--borde); color: var(--gris-oscuro); }
+  .btn-docs svg { width: 13px; height: 13px; fill: currentColor; }
+
+  .docs-lista {
+    display: none;
+    margin-top: 0.7rem;
+    padding: 0.7rem;
+    background: var(--gris-claro);
+    border-radius: 8px;
+    border: 1px solid var(--borde);
+  }
+
+  .docs-lista.visible { display: block; }
+
+  .doc-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .doc-item:last-child { border-bottom: none; }
+
+  .doc-item a {
+    color: var(--gris-oscuro);
+    text-decoration: none;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .doc-item a:hover { color: var(--rojo); }
+
+  .doc-icon { width: 14px; height: 14px; fill: var(--rojo); flex-shrink: 0; }
+
+  /* VACÍO / ERROR */
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--texto-suave);
+  }
+
+  .empty-state.visible { display: block; }
+  .empty-state svg { width: 48px; height: 48px; opacity: 0.3; margin-bottom: 1rem; }
+  .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--gris-medio); }
+  .empty-state p { font-size: 0.85rem; }
+
+  /* INTRO */
+  .intro {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--texto-suave);
+  }
+
+  .intro svg { width: 56px; height: 56px; opacity: 0.15; margin-bottom: 1.2rem; }
+  .intro h2 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--gris-medio); margin-bottom: 0.4rem; }
+  .intro p { font-size: 0.85rem; max-width: 400px; margin: 0 auto; line-height: 1.6; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+    border-top: 1px solid var(--borde);
+    background: white;
+    margin-top: 3rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <div class="logo-text">
+      Legebiltzarra
+      <span>Buscador de Iniciativas</span>
+    </div>
+  </div>
+  <div class="header-badge">Parlamento Vasco</div>
+</header>
+
+<main>
+  <div class="search-card">
+    <div class="search-title">Buscar Iniciativas</div>
+    <div class="search-row">
+      <div class="field-group" style="min-width:0">
+        <label>Término de búsqueda</label>
+        <input type="text" id="inputQ" placeholder="Energía, vivienda, Gauna Caballero..." autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label>Tipo de búsqueda</label>
+        <select id="selectModo">
+          <option value="TEMA">Por tema / título</option>
+          <option value="PROPONENTE">Por proponente</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Legislatura</label>
+        <select id="selectLegis">
+          <option value="">Todas</option>
+          <option value="L13" selected>XIII (Actual)</option>
+          <option value="L12">XII</option>
+          <option value="L11">XI</option>
+          <option value="L10">X</option>
+        </select>
+      </div>
+      <button class="btn-buscar" id="btnBuscar" onclick="buscar()">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Buscar
+      </button>
+    </div>
+    <div class="opciones-extra">
+      <label class="checkbox-label">
+        <input type="checkbox" id="checkDocs">
+        Cargar documentos adjuntos
+      </label>
+    </div>
+  </div>
+
+  <div class="stats-bar" id="statsBar">
+    <div class="stats-count"><span id="statsNum">0</span> iniciativas encontradas</div>
+    <div class="stats-query" id="statsQuery"></div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">Buscando en el Legebiltzarra...</div>
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <h3>Sin resultados</h3>
+    <p>No se encontraron iniciativas para esta búsqueda. Prueba con otros términos.</p>
+  </div>
+
+  <div id="resultados">
+    <div class="intro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <h2>Buscador de Iniciativas Parlamentarias</h2>
+      <p>Busca por tema, palabras clave o proponente. Filtra por legislatura y accede directamente a los documentos.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Eusko Legebiltzarra · Parlamento Vasco &nbsp;·&nbsp; Datos obtenidos de legebiltzarra.eus
+</footer>
+
+<script>
+  // ⚠️ CAMBIAR esta URL por la de tu backend en Railway una vez desplegado
+  const API_URL = "https://web-production-299ad.up.railway.app";
+
+  // Para desarrollo local: const API_URL = "http://localhost:8000";
+
+  let docsCache = {};
+
+  function estadoBadge(estado) {
+    const e = (estado || "").toLowerCase();
+    if (e.includes("en curso")) return { cls: "badge-en-curso", txt: "En curso" };
+    if (e.includes("contest")) return { cls: "badge-contestada", txt: "Contestada" };
+    if (e.includes("caduc") || e.includes("decaíd")) return { cls: "badge-caducada", txt: "Caducada" };
+    return { cls: "badge-otro", txt: estado || "—" };
+  }
+
+  function renderCard(r, idx) {
+    const badge = estadoBadge(r.estado);
+    const delay = Math.min(idx * 40, 400);
+
+    const docsHtml = r.documentos && r.documentos.length > 0
+      ? r.documentos.map(d => `
+          <div class="doc-item">
+            <svg class="doc-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <a href="${d.url}" target="_blank" rel="noopener">${d.nombre || 'Documento ' + d.id}</a>
+            <a href="${d.url}" target="_blank" rel="noopener" style="color:var(--rojo);font-size:0.72rem;font-weight:600">↗ Abrir</a>
+          </div>`).join('')
+      : '<div style="font-size:0.82rem;color:var(--texto-suave);padding:4px 0">Sin documentos disponibles</div>';
+
+    const tieneDocs = r.documentos !== undefined;
+
+    return `
+    <div class="card" style="animation-delay:${delay}ms">
+      <div class="card-codigo">${r.codigo || ''}</div>
+      <div class="card-header">
+        <div class="card-titulo">${r.titulo || '(Sin título)'}</div>
+        <span class="badge ${badge.cls}">${badge.txt}</span>
+      </div>
+      <div class="card-meta">
+        ${r.fecha ? `<div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <strong>${r.fecha}</strong>
+        </div>` : ''}
+        ${r.tipo ? `<div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+          ${r.tipo}
+        </div>` : ''}
+        ${r.legislatura ? `<div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Leg. ${r.legislatura}
+        </div>` : ''}
+        ${r.proponente ? `<div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          ${r.proponente}
+        </div>` : ''}
+      </div>
+
+      ${tieneDocs ? `<div class="docs-lista visible" id="docs-${idx}">${docsHtml}</div>` : ''}
+
+      <div class="card-footer">
+        ${r.url ? `<a class="btn-ver" href="${r.url}" target="_blank" rel="noopener">
+          Ver iniciativa
+          <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+        </a>` : '<span></span>'}
+        ${!tieneDocs && r.url ? `<button class="btn-docs" onclick="cargarDocs(${idx}, '${r.url}', this)">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Ver documentos
+        </button>` : ''}
+      </div>
+    </div>`;
+  }
+
+  async function buscar() {
+    const q = document.getElementById('inputQ').value.trim();
+    if (!q) { document.getElementById('inputQ').focus(); return; }
+
+    const modo = document.getElementById('selectModo').value;
+    const legis = document.getElementById('selectLegis').value;
+    const conDocs = document.getElementById('checkDocs').checked;
+
+    const btn = document.getElementById('btnBuscar');
+    const loading = document.getElementById('loading');
+    const statsBar = document.getElementById('statsBar');
+    const emptyState = document.getElementById('emptyState');
+    const resultados = document.getElementById('resultados');
+    const loadingText = document.getElementById('loadingText');
+
+    btn.disabled = true;
+    loading.classList.add('visible');
+    statsBar.classList.remove('visible');
+    emptyState.classList.remove('visible');
+    resultados.innerHTML = '';
+    docsCache = {};
+
+    const msgs = [
+      "Conectando con el Legebiltzarra...",
+      "Buscando iniciativas...",
+      "Procesando resultados...",
+      "Cargando documentos..." 
+    ];
+    let msgIdx = 0;
+    loadingText.textContent = msgs[0];
+    const msgInterval = setInterval(() => {
+      msgIdx = (msgIdx + 1) % msgs.length;
+      loadingText.textContent = msgs[msgIdx];
+    }, 2500);
+
+    try {
+      const params = new URLSearchParams({ q, modo });
+      if (legis) params.set('legislatura', legis);
+      if (conDocs) params.set('docs', 'true');
+      params.set('paginas', '10');
+
+      const resp = await fetch(`${API_URL}/buscar?${params}`);
+      if (!resp.ok) throw new Error(`Error ${resp.status}`);
+      const data = await resp.json();
+
+      clearInterval(msgInterval);
+      loading.classList.remove('visible');
+      btn.disabled = false;
+
+      if (!data.resultados || data.resultados.length === 0) {
+        emptyState.classList.add('visible');
+        return;
+      }
+
+      statsBar.classList.add('visible');
+      document.getElementById('statsNum').textContent = data.total;
+      document.getElementById('statsQuery').textContent =
+        `"${data.query}" · ${data.modo === 'PROPONENTE' ? 'Proponente' : 'Tema'} · ${legis || 'Todas las legislaturas'}`;
+
+      resultados.innerHTML = data.resultados.map((r, i) => renderCard(r, i)).join('');
+
+    } catch (err) {
+      clearInterval(msgInterval);
+      loading.classList.remove('visible');
+      btn.disabled = false;
+      resultados.innerHTML = `
+        <div style="text-align:center;padding:3rem;color:#c8102e">
+          <strong>Error al conectar con el servidor</strong><br>
+          <small style="color:#888;display:block;margin-top:4px">${err.message}</small>
+          <small style="color:#aaa;display:block;margin-top:8px">Asegúrate de que el backend está en marcha y la URL está configurada correctamente.</small>
+        </div>`;
+    }
+  }
+
+  async function cargarDocs(idx, url, btn) {
+    btn.textContent = 'Cargando...';
+    btn.disabled = true;
+
+    try {
+      const params = new URLSearchParams({ q: '_', modo: 'TEMA', docs: 'true' });
+      // Llamada directa al endpoint de documentos de una iniciativa concreta
+      const resp = await fetch(`${API_URL}/documentos?url=${encodeURIComponent(url)}`);
+      const docs = resp.ok ? await resp.json() : [];
+
+      const card = btn.closest('.card');
+      const footer = btn.closest('.card-footer');
+
+      // Insertar lista de documentos antes del footer
+      const docsDiv = document.createElement('div');
+      docsDiv.className = 'docs-lista visible';
+      docsDiv.id = `docs-${idx}`;
+
+      if (docs.length > 0) {
+        docsDiv.innerHTML = docs.map(d => `
+          <div class="doc-item">
+            <svg class="doc-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <a href="${d.url}" target="_blank">${d.nombre || 'Documento ' + d.id}</a>
+            <a href="${d.url}" target="_blank" style="color:var(--rojo);font-size:0.72rem;font-weight:600">↗ Abrir</a>
+          </div>`).join('');
+      } else {
+        docsDiv.innerHTML = '<div style="font-size:0.82rem;color:var(--texto-suave);padding:4px 0">Sin documentos disponibles</div>';
+      }
+
+      card.insertBefore(docsDiv, footer);
+      btn.remove();
+
+    } catch(e) {
+      btn.textContent = 'Error al cargar';
+      btn.disabled = false;
+    }
+  }
+
+  // Enter para buscar
+  document.getElementById('inputQ').addEventListener('keydown', e => {
+    if (e.key === 'Enter') buscar();
+  });
+</script>
+
+</body>
+</html>
